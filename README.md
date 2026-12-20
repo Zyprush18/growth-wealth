@@ -67,4 +67,15 @@ Belum ada integrasi mutasi bank/e-wallet otomatis, harga saham/kripto real-time,
 
 ## Status
 
-Desain, skema database, dan arsitektur sudah selesai. Kode aplikasi belum dibangun.
+API (`apps/api`, Fastify + Prisma) dan Web (`apps/web`, Next.js 15 + PWA) sudah dibangun. Mobile Expo belum.
+
+### Menjalankan lokal
+
+1. Salin `.env.example` ke `.env`, isi `DATABASE_URL`, `DIRECT_URL` (boleh sama), `JWT_SECRET`, `JWT_REFRESH_SECRET`; isi variabel AI hanya bila ingin saran AI aktif (tanpa itu UI memakai fallback deterministik).
+2. `npm install`
+3. `npm run db:migrate`
+4. `npm run db:seed -w @gwo/api -- <email> <password-min-8-karakter>`
+5. `npm run dev:api` (port 3001) dan `npm run dev:web` (port 3000)
+6. Buka `http://localhost:3000/login`
+
+Panggilan AI: `npm run test` menjalankan unit test rumus uang.

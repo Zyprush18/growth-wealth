@@ -1,0 +1,311 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum RiskProfile {
+  konservatif
+  moderat
+  agresif
+}
+
+enum ProductType {
+  deposito
+  obligasi
+  saham
+  reksadana
+  emas
+  kripto
+}
+
+enum RiskCategory {
+  likuiditas
+  pasar
+  volatilitas
+  gagal_bayar
+}
+
+enum SpendingPlanStatus {
+  draft
+  advised
+  applied
+}
+
+enum FundSource {
+  pokok
+  darurat
+  keinginan
+  dingin
+}
+
+enum InvestmentStatus {
+  active
+  closed
+}
+
+enum MonthlyLogStatus {
+  sanggup
+  tidak_sanggup
+}
+
+enum ReasonCode {
+  emergency_used
+  unexpected_expense
+  income_dropped
+  other
+}
+
+enum EvaluationOutcome {
+  lanjut
+  ubah
+  hentikan
+}
+
+enum NotificationType {
+  evaluation_due
+  monthly_contribution_prompt
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  failed
+  cancelled
+}
+
+enum DeviceChannel {
+  expo
+  webpush
+}
+
+enum ProjectStatus {
+  idea
+  building
+  shipped
+  paused
+}
+
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  timezone     String   @default("Asia/Jakarta")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  incomeAllocations   IncomeAllocation[]
+  spendingPlans       SpendingPlan[]
+  investments         Investment[]
+  notifications       Notification[]
+  deviceTokens        DeviceToken[]
+  projects            Project[]
+
+  @@map("users")
+}
+
+model IncomeAllocation {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  sourceName    String   @map("source_name")
+  grossAmount   Decimal  @map("gross_amount") @db.Decimal(14, 2)
+  uangPokok     Decimal  @map("uang_pokok") @db.Decimal(14, 2)
+  danaDarurat   Decimal  @map("dana_darurat") @db.Decimal(14, 2)
+  danaKeinginan Decimal  @map("dana_keinginan") @db.Decimal(14, 2)
+  uangDingin    Decimal  @map("uang_dingin") @db.Decimal(14, 2)
+  receivedAt    DateTime @map("received_at") @db.Date
+  note          String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, receivedAt(sort: Desc), createdAt(sort: Desc)])
+  @@map("income_allocations")
+}
+
+model SpendingPlan {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String             @map("user_id") @db.Uuid
+  cashOnHand       Decimal            @map("cash_on_hand") @db.Decimal(14, 2)
+  impact           Json               @default("{}")
+  status           SpendingPlanStatus @default(draft)
+  aiRecommendation Json?              @map("ai_recommendation")
+  aiModel          String?            @map("ai_model")
+  aiTokens         Int?               @map("ai_tokens")
+  cacheKey         String?            @map("cache_key")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  user  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items SpendingPlanItem[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("spending_plans")
+}
+
+model SpendingPlanItem {
+  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  planId     String     @map("plan_id") @db.Uuid
+  name       String
+  amount     Decimal    @db.Decimal(14, 2)
+  fundSource FundSource @map("fund_source")
+  priority   Int
+  executedAt DateTime?  @map("executed_at") @db.Timestamptz
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz
+
+  plan SpendingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId])
+  @@map("spending_plan_items")
+}
+
+model Investment {
+  id                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                 String           @map("user_id") @db.Uuid
+  name                   String
+  goal                   String
+  horizonMonths          Int              @map("horizon_months")
+  riskProfile            RiskProfile      @map("risk_profile")
+  productType            ProductType      @map("product_type")
+  riskNote               String           @map("risk_note")
+  monthlyTarget          Decimal          @map("monthly_target") @db.Decimal(14, 2)
+  evaluationIntervalDays Int              @default(30) @map("evaluation_interval_days")
+  nextEvaluationAt       DateTime         @map("next_evaluation_at") @db.Date
+  status                 InvestmentStatus @default(active)
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user           User                        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  riskCategories InvestmentRiskCategory[]
+  monthlyLogs    InvestmentMonthlyLog[]
+  evaluations    InvestmentEvaluation[]
+  notifications  Notification[]
+
+  @@index([userId, status])
+  @@map("investments")
+}
+
+model InvestmentRiskCategory {
+  investmentId String       @map("investment_id") @db.Uuid
+  category     RiskCategory
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@id([investmentId, category])
+  @@map("investment_risk_categories")
+}
+
+model InvestmentMonthlyLog {
+  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  investmentId String           @map("investment_id") @db.Uuid
+  period       DateTime         @db.Date
+  status       MonthlyLogStatus
+  amountActual Decimal          @default(0) @map("amount_actual") @db.Decimal(14, 2)
+  reasonCode   ReasonCode?      @map("reason_code")
+  reasonNote   String?          @map("reason_note")
+  aiAnalysis   Json?            @map("ai_analysis")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@unique([investmentId, period])
+  @@map("investment_monthly_logs")
+}
+
+model InvestmentEvaluation {
+  id           String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  investmentId String            @map("investment_id") @db.Uuid
+  scheduledFor DateTime          @map("scheduled_for") @db.Date
+  completedAt  DateTime?         @map("completed_at") @db.Timestamptz
+  outcome      EvaluationOutcome?
+  notes        String?
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
+
+  investment Investment @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@index([investmentId, scheduledFor(sort: Desc)])
+  @@map("investment_evaluations")
+}
+
+model Notification {
+  id           String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String             @map("user_id") @db.Uuid
+  investmentId String?            @map("investment_id") @db.Uuid
+  type         NotificationType
+  payload      Json               @default("{}")
+  scheduledAt  DateTime           @map("scheduled_at") @db.Timestamptz
+  sentAt       DateTime?          @map("sent_at") @db.Timestamptz
+  readAt       DateTime?          @map("read_at") @db.Timestamptz
+  status       NotificationStatus @default(pending)
+  attempts     Int                @default(0)
+  dedupeKey    String             @unique @map("dedupe_key")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  investment Investment? @relation(fields: [investmentId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model DeviceToken {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String        @map("user_id") @db.Uuid
+  channel    DeviceChannel
+  token      String        @unique
+  authKeys   Json?         @map("auth_keys")
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  lastSeenAt DateTime      @default(now()) @map("last_seen_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("device_tokens")
+}
+
+model Project {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  slug        String        @unique
+  name        String
+  description String
+  status      ProjectStatus @default(idea)
+  repoUrl     String?       @map("repo_url")
+  demoUrl     String?       @map("demo_url")
+  isPublic    Boolean       @default(false) @map("is_public")
+  publishedAt DateTime?     @map("published_at") @db.Timestamptz
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stack ProjectStack[]
+  logs  ProjectLog[]
+
+  @@index([publishedAt(sort: Desc)])
+  @@map("projects")
+}
+
+model ProjectStack {
+  projectId String @map("project_id") @db.Uuid
+  tech      String
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tech])
+  @@map("project_stack")
+}
+
+model ProjectLog {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId String   @map("project_id") @db.Uuid
+  content   String
+  loggedOn  DateTime @default(now()) @map("logged_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, loggedOn(sort: Desc)])
+  @@map("project_logs")
+}

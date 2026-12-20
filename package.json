@@ -1,0 +1,17 @@
+{
+  "name": "growth-wealth-os",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @gwo/api",
+    "dev:web": "npm run dev -w @gwo/web",
+    "test": "npm run test -w @gwo/api",
+    "db:migrate": "npm run db:migrate -w @gwo/api",
+    "db:seed": "npm run db:seed -w @gwo/api"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}
