@@ -64,7 +64,7 @@ CREATE TABLE spending_plans (
   ai_tokens         integer CHECK (ai_tokens IS NULL OR ai_tokens > 0),
   cache_key         text,
   created_at        timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT spending_plans_ai_tokens_check
+  CONSTRAINT spending_plans_ai_required_check
     CHECK (ai_recommendation IS NULL OR ai_tokens IS NOT NULL)
 );
 CREATE INDEX spending_plans_user_created_idx ON spending_plans (user_id, created_at DESC);

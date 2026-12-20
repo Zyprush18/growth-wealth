@@ -1,8 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { authHook } from '../auth.js';
-import { prisma } from '../db.js';
+import { Prisma, prisma } from '../db.js';
 import { HttpError, parse } from '../http.js';
 import { computeImpact, formatRupiah, type PlanItemInput } from '../money.js';
 import { getBalances } from './income.js';

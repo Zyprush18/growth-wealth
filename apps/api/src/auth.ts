@@ -27,7 +27,7 @@ export async function authenticate(request: FastifyRequest) {
   request.userTimezone = user.timezone;
 }
 
-export const authHook: never = { preHandler: authenticate } as never;
+export const authHook = authenticate;
 
 export async function registerAuth(app: FastifyInstance) {
   const refreshSecret = process.env.JWT_REFRESH_SECRET;

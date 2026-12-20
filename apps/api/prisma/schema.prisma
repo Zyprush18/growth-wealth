@@ -1,17 +1,18 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
 }
 
 enum RiskProfile {
   konservatif
   moderat
   agresif
+
+  @@map("risk_profile")
 }
 
 enum ProductType {
@@ -21,6 +22,8 @@ enum ProductType {
   reksadana
   emas
   kripto
+
+  @@map("product_type")
 }
 
 enum RiskCategory {
@@ -28,12 +31,16 @@ enum RiskCategory {
   pasar
   volatilitas
   gagal_bayar
+
+  @@map("risk_category")
 }
 
 enum SpendingPlanStatus {
   draft
   advised
   applied
+
+  @@map("spending_plan_status")
 }
 
 enum FundSource {
@@ -41,16 +48,22 @@ enum FundSource {
   darurat
   keinginan
   dingin
+
+  @@map("fund_source")
 }
 
 enum InvestmentStatus {
   active
   closed
+
+  @@map("investment_status")
 }
 
 enum MonthlyLogStatus {
   sanggup
   tidak_sanggup
+
+  @@map("monthly_log_status")
 }
 
 enum ReasonCode {
@@ -58,17 +71,23 @@ enum ReasonCode {
   unexpected_expense
   income_dropped
   other
+
+  @@map("reason_code")
 }
 
 enum EvaluationOutcome {
   lanjut
   ubah
   hentikan
+
+  @@map("evaluation_outcome")
 }
 
 enum NotificationType {
   evaluation_due
   monthly_contribution_prompt
+
+  @@map("notification_type")
 }
 
 enum NotificationStatus {
@@ -76,11 +95,15 @@ enum NotificationStatus {
   sent
   failed
   cancelled
+
+  @@map("notification_status")
 }
 
 enum DeviceChannel {
   expo
   webpush
+
+  @@map("device_channel")
 }
 
 enum ProjectStatus {
@@ -88,6 +111,8 @@ enum ProjectStatus {
   building
   shipped
   paused
+
+  @@map("project_status")
 }
 
 model User {

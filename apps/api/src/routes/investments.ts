@@ -1,8 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { authHook } from '../auth.js';
-import { prisma } from '../db.js';
+import { Prisma, prisma } from '../db.js';
 import { HttpError, parse } from '../http.js';
 import { FALLBACK_FAILURE_TEXT, runAnalysis2 } from '../ai/advice.js';
 import { addDays, fromDateOnly, toDateOnly, todayInTz } from '../time.js';

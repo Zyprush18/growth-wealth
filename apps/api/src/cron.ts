@@ -1,6 +1,5 @@
-import { Prisma } from '@prisma/client';
 import webpush from 'web-push';
-import { prisma } from './db.js';
+import { Prisma, prisma } from './db.js';
 import { env } from './env.js';
 import { addDays, fromDateOnly, hourInTz, toDateOnly, todayInTz, utcAtLocal } from './time.js';
 

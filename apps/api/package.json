@@ -7,15 +7,18 @@
     "start": "tsx src/index.ts",
     "test": "node --import tsx --test test/*.test.ts",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
     "@fastify/cors": "^10.0.2",
     "@fastify/jwt": "^9.0.4",
     "@fastify/rate-limit": "^10.2.2",
-    "@prisma/client": "^6.3.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "argon2": "^0.41.1",
+    "dotenv": "^17.2.3",
     "fastify": "^5.2.1",
     "node-cron": "^3.0.3",
     "web-push": "^3.6.7",
@@ -24,7 +27,7 @@
   "devDependencies": {
     "@types/node": "^22.13.0",
     "@types/web-push": "^3.6.4",
-    "prisma": "^6.3.0",
+    "prisma": "7.10.1",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3"
   }
